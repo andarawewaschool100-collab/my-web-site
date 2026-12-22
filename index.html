@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ශිෂ්‍යත්ව ප්‍රගති විශ්ලේෂණ පද්ධතිය</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #0ea5e9;
+            --accent: #f59e0b;
+            --bg: #f8fafc;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            background-color: var(--bg);
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: var(--primary);
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            padding: 12px 20px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #1e40af;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>ශිෂ්‍යත්ව ප්‍රගති විශ්ලේෂණය</h2>
+    
+    <div class="form-group">
+        <label>සිසුවාගේ නම:</label>
+        <input type="text" id="studentName">
+    </div>
+    
+    <div class="form-group">
+        <label>පළමු පත්‍රය (ලකුණු 100):</label>
+        <input type="number" id="paper1" min="0" max="100">
+    </div>
+    
+    <div class="form-group">
+        <label>දෙවන පත්‍රය (ලකුණු 100):</label>
+        <input type="number" id="paper2" min="0" max="100">
+    </div>
+
+    <button onclick="calculateAndDisplay()">විශ්ලේෂණය සහ ලකුණු සැකසීම</button>
+
+    <div id="resultArea" style="margin-top: 20px;"></div>
+</div>
+
+<script>
+    function calculateAndDisplay() {
+        const name = document.getElementById('studentName').value;
+        const p1 = parseFloat(document.getElementById('paper1').value) || 0;
+        const p2 = parseFloat(document.getElementById('paper2').value) || 0;
+        const total = p1 + p2;
+
+        const resultArea = document.getElementById('resultArea');
+        resultArea.innerHTML = `
+            <h3>${name} සඳහා ප්‍රතිඵල:</h3>
+            <p>පළමු පත්‍රය: <strong>${p1} / 100</strong></p>
+            <p>දෙවන පත්‍රය: <strong>${p2} / 100</strong></p>
+            <hr>
+            <p style="font-size: 18px; color: #1e3a8a;">මුළු ලකුණු සංඛ්‍යාව: <strong>${total} / 200</strong></p>
+        `;
+    }
+</script>
+
+</body>
+</html>
