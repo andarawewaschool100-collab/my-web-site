@@ -1,110 +1,1091 @@
+html
 <!DOCTYPE html>
 <html lang="si">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ශිෂ්‍යත්ව ප්‍රගති විශ්ලේෂණ පද්ධතිය</title>
+    <title>ශිෂ්‍යත්ව පෙරහුරු විභාග ලකුණු විශ්ලේෂණ වාර්තාව</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Sinhala -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
     <style>
-        :root {
-            --primary: #1e3a8a;
-            --secondary: #0ea5e9;
-            --accent: #f59e0b;
-            --bg: #f8fafc;
-        }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 20px;
-            background-color: var(--bg);
+            font-family: 'Noto Sans Sinhala', 'Iskoola Pota', sans-serif;
+            background-color: #f0f7fa;
+            color: #1e293b;
         }
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            background: #fff;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+
+        /* Custom gradients matching the reference chart */
+        .banner-gradient {
+            background: linear-gradient(135deg, #0e7490 0%, #0284c7 50%, #0369a1 100%);
+            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
         }
-        h2 {
-            color: var(--primary);
-            text-align: center;
+
+        .report-bg {
+            background: linear-gradient(180deg, #f8fafc 0%, #f0f9ff 100%);
+            border: 3px solid #bae6fd;
+            position: relative;
+            overflow: hidden;
         }
-        .form-group {
-            margin-bottom: 15px;
+
+        /* Ribbon fold effect for banner */
+        .ribbon-container {
+            position: relative;
         }
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
+        .ribbon-container::before, .ribbon-container::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            border: 12px solid #075985;
+            z-index: 0;
         }
-        input {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ccc;
+        .ribbon-container::before {
+            left: -18px;
+            border-left-color: transparent;
+        }
+        .ribbon-container::after {
+            right: -18px;
+            border-right-color: transparent;
+        }
+
+        /* Card styles matching reference image right panel */
+        .obs-card {
+            background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+            border: 2px solid #0284c7;
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.12);
+        }
+        .obs-card-header {
+            background: linear-gradient(90deg, #0284c7, #0d9488);
+        }
+
+        .imp-card {
+            background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
+            border: 2px solid #0d9488;
+            box-shadow: 0 4px 10px rgba(13, 148, 136, 0.12);
+        }
+        .imp-card-header {
+            background: linear-gradient(90deg, #0d9488, #0284c7);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
             border-radius: 4px;
-            box-sizing: border-box;
         }
-        button {
-            padding: 12px 20px;
-            background-color: var(--primary);
-            color: white;
-            border: none;
+        ::-webkit-scrollbar-thumb {
+            background: #0284c7;
             border-radius: 4px;
-            cursor: pointer;
-            width: 100%;
-            font-size: 16px;
         }
-        button:hover {
-            background-color: #1e40af;
+
+        /* Print Styles - Single Landscape A4 Page */
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 6mm;
+            }
+            body {
+                background: #ffffff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only-container {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+            }
+            .report-bg {
+                border: 3px solid #0284c7 !important;
+                border-radius: 16px !important;
+                padding: 14px !important;
+                page-break-inside: avoid;
+                height: 194mm !important;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+            }
+            textarea.teacher-comment-print {
+                border: 1px dashed #94a3b8 !important;
+                resize: none !important;
+                background: transparent !important;
+            }
         }
     </style>
 </head>
-<body>
+<body class="min-h-screen pb-12">
 
-<div class="container">
-    <h2>ශිෂ්‍යත්ව ප්‍රගති විශ්ලේෂණය</h2>
-    
-    <div class="form-group">
-        <label>සිසුවාගේ නම:</label>
-        <input type="text" id="studentName">
+    <!-- Toast Notification Container (No alerts!) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- Top Navigation & Action Bar (Hidden on Print) -->
+    <header class="bg-white border-b border-sky-200 shadow-sm sticky top-0 z-40 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl banner-gradient flex items-center justify-center text-white text-xl shadow-md">
+                    📊
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-sky-900 leading-tight">ශිෂ්‍යත්ව ලකුණු විශ්ලේෂණ ඇප්</h1>
+                    <p class="text-xs text-slate-500">5 ශ්‍රේණිය පෙරහුරු විභාග ප්‍රගති වාර්තා පද්ධතිය</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openSettingsModal()" class="px-3 py-2 text-sm font-medium text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-xl transition flex items-center gap-1.5">
+                    <span>🏫</span> පාසල් විස්තර
+                </button>
+                <button onclick="openAddStudentModal()" class="px-3.5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                    <span>➕</span> නව ශිෂ්‍යයෙක්
+                </button>
+                <button onclick="window.print()" class="px-4 py-2 text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                    <span>🖨️</span> වාර්තාව මුද්‍රණය කරන්න / PDF
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 mt-5 space-y-6">
+
+        <!-- Control Panel: Student Selector & Quick Actions (Hidden on Print) -->
+        <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-sky-100 no-print">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex-1 max-w-md">
+                    <label for="student-select" class="block text-sm font-semibold text-sky-900 mb-1.5">
+                        වාර්තාව බැලීමට ශිෂ්‍යයා තෝරන්න:
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <select id="student-select" onchange="handleStudentChange()" class="w-full rounded-xl border-2 border-sky-200 bg-sky-50/50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-sky-500 focus:outline-none">
+                            <!-- Options populated dynamically -->
+                        </select>
+                        <button onclick="deleteCurrentStudent()" title="මෙම ශිෂ්‍යයා මකන්න" class="p-2.5 text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Pills -->
+                <div id="quick-stats-pills" class="flex flex-wrap gap-2.5">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- VISUAL PROGRESS REPORT CARD (THE PRINTABLE AREA) -->
+        <section class="print-only-container">
+            <div class="report-bg rounded-3xl p-4 sm:p-6 shadow-xl">
+                
+                <!-- Subtle Decorative Corner SVGs (Kid-friendly academic theme) -->
+                <svg class="w-16 h-16 absolute -top-2 -left-2 text-emerald-500/20 pointer-events-none" viewBox="0 0 64 64" fill="currentColor">
+                    <path d="M12 52 C12 24, 34 10, 56 10 C56 34, 42 52, 12 52 Z"/>
+                </svg>
+                <svg class="w-16 h-16 absolute -top-2 -right-2 text-amber-500/20 pointer-events-none" viewBox="0 0 64 64" fill="currentColor">
+                    <path d="M52 52 C52 24, 30 10, 8 10 C8 34, 22 52, 52 52 Z"/>
+                </svg>
+
+                <!-- School Header Context -->
+                <div class="text-center mb-1 relative z-10">
+                    <p id="display-school-name" class="text-xs sm:text-sm font-bold text-sky-900 tracking-wide">
+                        මහ අන්දරවැව කනිෂ්ඨ විද්‍යාලය
+                    </p>
+                    <p id="display-school-motto" class="text-[11px] sm:text-xs font-medium text-teal-700">
+                        2027 - "අඛණ්ඩ සෙනෙහසින් නිහඬව රන් කිරුළට"
+                    </p>
+                </div>
+
+                <!-- Main Header Banner -->
+                <div class="flex justify-center mb-3 relative z-10">
+                    <div class="ribbon-container w-full max-w-3xl">
+                        <div class="banner-gradient rounded-2xl px-4 sm:px-8 py-2.5 text-center border-2 border-sky-200 relative z-10">
+                            <h2 id="display-report-title" class="text-lg sm:text-2xl md:text-[26px] font-extrabold text-white tracking-wide drop-shadow">
+                                ශිෂ්‍යත්ව පෙරහුරු විභාග ලකුණු විශ්ලේෂණ වාර්තාව
+                            </h2>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Student Name Badge -->
+                <div class="flex justify-center mb-4 relative z-10">
+                    <div class="bg-white border-2 border-amber-400 rounded-2xl px-5 py-1.5 shadow-md flex items-center gap-3">
+                        <span class="text-2xl" role="img" aria-label="student">🧑‍🎓</span>
+                        <div class="text-sm sm:text-lg font-extrabold text-slate-800">
+                            ශිෂ්‍යයාගේ නම: <span id="display-student-name" class="text-sky-800">H. M. සමන් කුමාර</span>
+                            <span id="display-student-index" class="ml-2 text-xs sm:text-sm font-semibold text-slate-500"></span>
+                        </div>
+                        <span class="text-2xl hidden sm:inline" role="img" aria-label="books">📚</span>
+                    </div>
+                </div>
+
+                <!-- Main Report Grid: Chart Left (73%) | Summary Cards Right (27%) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch relative z-10">
+                    
+                    <!-- Left: Grouped Bar Chart Container -->
+                    <div class="lg:col-span-9 bg-white/95 rounded-2xl border-2 border-sky-200 p-2 sm:p-4 shadow-sm flex flex-col justify-between">
+                        
+                        <!-- Legend Box matching Reference Image -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
+                            <div class="inline-flex flex-wrap items-center gap-3 sm:gap-5 bg-sky-50 border-2 border-sky-200 rounded-xl px-3.5 py-1.5 shadow-sm">
+                                <div class="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-sky-700">
+                                    <span class="w-4 h-4 rounded bg-gradient-to-b from-cyan-400 to-sky-600 border border-sky-700 inline-block"></span>
+                                    <span>නිල් = I පත්‍රය (P1)</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-emerald-700">
+                                    <span class="w-4 h-4 rounded bg-gradient-to-b from-lime-400 to-emerald-600 border border-emerald-700 inline-block"></span>
+                                    <span>කොළ = II පත්‍රය (P2)</span>
+                                </div>
+                                <div class="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-amber-700">
+                                    <span class="w-4 h-4 rounded bg-gradient-to-b from-yellow-300 to-amber-500 border border-amber-600 inline-block"></span>
+                                    <span>කහ = මුළු ලකුණු</span>
+                                </div>
+                            </div>
+                            <div class="text-[11px] font-semibold text-slate-500 hidden sm:flex items-center gap-2">
+                                <span class="inline-flex items-center gap-1 text-emerald-600">↗️ වැඩිවීමක්</span>
+                                <span class="inline-flex items-center gap-1 text-orange-600">↘️ අඩුවීමක්</span>
+                            </div>
+                        </div>
+
+                        <!-- Responsive SVG Grouped Bar Chart with Trend Arrows -->
+                        <div id="chart-container" class="w-full overflow-x-auto">
+                            <svg id="marks-chart" class="w-full h-auto min-w-[680px]" viewBox="0 0 920 420" preserveAspectRatio="xMidYMid meet">
+                                <!-- Rendered dynamically via JavaScript -->
+                            </svg>
+                        </div>
+
+                        <!-- X-axis Pill Label -->
+                        <div class="flex justify-center mt-1">
+                            <div class="bg-gradient-to-r from-teal-600 via-sky-600 to-teal-600 text-white text-xs sm:text-sm font-bold px-6 py-1 rounded-full shadow-sm border border-sky-200 flex items-center gap-2">
+                                <span>🌿</span> පෙරහුරු විභාග <span>🌿</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Summary Cards (Key Observations & Areas for Improvement) -->
+                    <div class="lg:col-span-3 flex flex-col gap-3 justify-between">
+                        
+                        <!-- Card 1: ප්‍රධාන නිරීක්ෂණ -->
+                        <div class="obs-card rounded-2xl overflow-hidden flex-1 flex flex-col">
+                            <div class="obs-card-header text-white text-center py-1.5 px-3 font-bold text-sm sm:text-base shadow-sm">
+                                ප්‍රධාන නිරීක්ෂණ
+                            </div>
+                            <ul id="key-observations-list" class="p-3 space-y-2 text-xs sm:text-[13px] font-medium text-slate-700 leading-snug">
+                                <!-- Dynamically generated -->
+                            </ul>
+                        </div>
+
+                        <!-- Card 2: වැඩිදියුණු කරගත යුතු අංශ -->
+                        <div class="imp-card rounded-2xl overflow-hidden flex-1 flex flex-col">
+                            <div class="imp-card-header text-white text-center py-1.5 px-3 font-bold text-sm sm:text-base shadow-sm">
+                                වැඩිදියුණු කරගත යුතු අංශ
+                            </div>
+                            <ul id="improvement-areas-list" class="p-3 space-y-2 text-xs sm:text-[13px] font-medium text-slate-700 leading-snug">
+                                <!-- Dynamically generated -->
+                            </ul>
+                        </div>
+
+                        <!-- Card 3: ගුරුතුමාගේ / විදුහල්පතිතුමාගේ විශේෂ සටහන -->
+                        <div class="bg-white border-2 border-sky-300 rounded-2xl overflow-hidden shadow-sm">
+                            <div class="bg-sky-100 text-sky-900 text-center py-1 px-2 font-bold text-xs border-b border-sky-200">
+                                ගුරුතුමාගේ / විශේෂ සටහන
+                            </div>
+                            <div class="p-2">
+                                <textarea id="teacher-comment" rows="2" onchange="saveTeacherComment()" placeholder="මෙහි විශේෂ සටහනක් එක් කළ හැක..." class="teacher-comment-print w-full text-xs text-slate-700 bg-sky-50/40 rounded-lg p-1.5 border border-sky-100 focus:outline-none focus:border-sky-400 leading-snug"></textarea>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Print Footer Signature Line -->
+                <div class="mt-3 pt-2 border-t border-sky-200 flex flex-wrap justify-between items-center text-[11px] font-semibold text-slate-500 px-2 relative z-10">
+                    <span id="print-date">දිනය: </span>
+                    <div class="flex gap-8">
+                        <span>පන්ති භාර ගුරු: ...................................</span>
+                        <span>දෙමාපිය අත්සන: ...................................</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- MARKS ENTRY & MANAGEMENT SECTION (Hidden on Print) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 no-print">
+            
+            <!-- Left: Add / Edit Exam Marks Form -->
+            <div class="lg:col-span-4 bg-white rounded-2xl p-5 shadow-sm border border-sky-100 h-fit">
+                <h3 class="text-base font-bold text-sky-900 mb-3 flex items-center gap-2">
+                    <span class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">✍️</span>
+                    <span id="form-title">නව පෙරහුරු විභාග ලකුණු එක් කරන්න</span>
+                </h3>
+
+                <form id="marks-form" onsubmit="handleExamSubmit(event)" class="space-y-4">
+                    <input type="hidden" id="edit-exam-index" value="-1">
+                    
+                    <div>
+                        <label for="exam-name" class="block text-xs font-bold text-slate-600 mb-1">විභාගයේ නම / අංකය</label>
+                        <input type="text" id="exam-name" required placeholder="උදා: 9 පෙරහුරු විභාගය" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="mark-p1" class="block text-xs font-bold text-sky-700 mb-1">I පත්‍රය (0 - 100)</label>
+                            <input type="number" id="mark-p1" min="0" max="100" required oninput="updateLiveTotal()" placeholder="0" class="w-full rounded-xl border-2 border-sky-200 bg-sky-50/40 px-3.5 py-2 text-base font-bold text-sky-900 focus:border-sky-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="mark-p2" class="block text-xs font-bold text-emerald-700 mb-1">II පත්‍රය (0 - 100)</label>
+                            <input type="number" id="mark-p2" min="0" max="100" required oninput="updateLiveTotal()" placeholder="0" class="w-full rounded-xl border-2 border-emerald-200 bg-emerald-50/40 px-3.5 py-2 text-base font-bold text-emerald-900 focus:border-emerald-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Auto-calculated Total Display -->
+                    <div class="bg-amber-50 border-2 border-amber-300 rounded-xl p-3 flex items-center justify-between">
+                        <span class="text-sm font-bold text-amber-800">මුළු ලකුණු (200 න්):</span>
+                        <span id="live-total-display" class="text-2xl font-extrabold text-amber-600">0</span>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button type="submit" id="submit-exam-btn" class="flex-1 bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl shadow-sm transition">
+                            ලකුණු සුරකින්න
+                        </button>
+                        <button type="button" id="cancel-edit-btn" onclick="resetExamForm()" class="hidden px-4 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2.5 rounded-xl transition">
+                            අවලංගු
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Right: Recorded Exams Table -->
+            <div class="lg:col-span-8 bg-white rounded-2xl p-5 shadow-sm border border-sky-100">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h3 class="text-base font-bold text-sky-900 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">📋</span>
+                        ඇතුළත් කර ඇති පෙරහුරු විභාග ලකුණු
+                    </h3>
+                    <span id="exam-count-badge" class="text-xs font-bold bg-sky-100 text-sky-800 px-3 py-1 rounded-full">විභාග 0</span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-y border-slate-200 text-xs font-bold text-slate-600">
+                                <th class="py-2.5 px-3">#</th>
+                                <th class="py-2.5 px-3">පෙරහුරු විභාගය</th>
+                                <th class="py-2.5 px-3 text-center text-sky-700">I පත්‍රය (100)</th>
+                                <th class="py-2.5 px-3 text-center text-emerald-700">II පත්‍රය (100)</th>
+                                <th class="py-2.5 px-3 text-center text-amber-700">මුළු ලකුණු (200)</th>
+                                <th class="py-2.5 px-3 text-center">ප්‍රගතිය</th>
+                                <th class="py-2.5 px-3 text-right">ක්‍රියා</th>
+                            </tr>
+                        </thead>
+                        <tbody id="exams-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Add Student Modal -->
+    <div id="add-student-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-sky-100">
+            <h3 class="text-lg font-bold text-sky-900 mb-4 flex items-center gap-2">
+                <span>🧑‍🎓</span> නව ශිෂ්‍යයෙක් ඇතුළත් කරන්න
+            </h3>
+            <form onsubmit="handleAddStudent(event)" class="space-y-4">
+                <div>
+                    <label for="new-student-name" class="block text-sm font-semibold text-slate-700 mb-1">ශිෂ්‍යයාගේ සම්පූර්ණ නම *</label>
+                    <input type="text" id="new-student-name" required placeholder="උදා: K. A. කසුන් පෙරේරා" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                </div>
+                <div>
+                    <label for="new-student-index" class="block text-sm font-semibold text-slate-700 mb-1">ඇතුළත් වීමේ අංකය (විකල්ප)</label>
+                    <input type="text" id="new-student-index" placeholder="උදා: 2027-015" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeAddStudentModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">අවලංගු කරන්න</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition">ඇතුළත් කරන්න</button>
+                </div>
+            </form>
+        </div>
     </div>
-    
-    <div class="form-group">
-        <label>පළමු පත්‍රය (ලකුණු 100):</label>
-        <input type="number" id="paper1" min="0" max="100">
+
+    <!-- School Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 border border-sky-100">
+            <h3 class="text-lg font-bold text-sky-900 mb-4 flex items-center gap-2">
+                <span>🏫</span> පාසල් හා වාර්තා ශීර්ෂ විස්තර
+            </h3>
+            <form onsubmit="handleSaveSettings(event)" class="space-y-4">
+                <div>
+                    <label for="setting-school-name" class="block text-sm font-semibold text-slate-700 mb-1">පාසලේ නම</label>
+                    <input type="text" id="setting-school-name" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-sky-500 focus:outline-none">
+                </div>
+                <div>
+                    <label for="setting-school-motto" class="block text-sm font-semibold text-slate-700 mb-1">වැකිය / උප ශීර්ෂය</label>
+                    <input type="text" id="setting-school-motto" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-sky-500 focus:outline-none">
+                </div>
+                <div>
+                    <label for="setting-report-title" class="block text-sm font-semibold text-slate-700 mb-1">වාර්තාවේ ප්‍රධාන ශීර්ෂය</label>
+                    <input type="text" id="setting-report-title" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-sky-500 focus:outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">අවලංගු කරන්න</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-xl shadow-sm transition">සුරකින්න</button>
+                </div>
+            </form>
+        </div>
     </div>
-    
-    <div class="form-group">
-        <label>දෙවන පත්‍රය (ලකුණු 100):</label>
-        <input type="number" id="paper2" min="0" max="100">
-    </div>
 
-    <button onclick="calculateAndDisplay()">විශ්ලේෂණය සහ ලකුණු සැකසීම</button>
+    <script>
+        // Storage Keys
+        const STORAGE_KEY = 'scholarship_marks_app_v1';
+        const SETTINGS_KEY = 'scholarship_marks_settings_v1';
 
-    <div id="resultArea" style="margin-top: 20px;"></div>
-</div>
+        // Default School Settings
+        const defaultSettings = {
+            schoolName: 'මහ අන්දරවැව කනිෂ්ඨ විද්‍යාලය',
+            schoolMotto: '2027 - "අඛණ්ඩ සෙනෙහසින් නිහඬව රන් කිරුළට"',
+            reportTitle: 'ශිෂ්‍යත්ව පෙරහුරු විභාග ලකුණු විශ්ලේෂණ වාර්තාව'
+        };
 
-<script>
-    function calculateAndDisplay() {
-        const name = document.getElementById('studentName').value;
-        const p1 = parseFloat(document.getElementById('paper1').value) || 0;
-        const p2 = parseFloat(document.getElementById('paper2').value) || 0;
-        const total = p1 + p2;
+        // Pre-loaded Sample Student matching User's Reference Image
+        const defaultStudents = [
+            {
+                id: 'stu_sample_1',
+                name: 'H. M. සමන් කුමාර',
+                indexNo: '2027-001',
+                teacherComment: 'සමස්තයක් ලෙස ඉතා හොඳ උත්සාහයක්. II පත්‍රයේ ලකුණු නැවත 70+ මට්ටමට ගෙන ඒමට අවධානය යොමු කරන්න.',
+                exams: [
+                    { name: '1 පෙරහුරු විභාගය', p1: 14, p2: 28 },
+                    { name: '2 පෙරහුරු විභාගය', p1: 43, p2: 50 },
+                    { name: '3 පෙරහුරු විභාගය', p1: 48, p2: 60 },
+                    { name: '4 පෙරහුරු විභාගය', p1: 50, p2: 51 },
+                    { name: '5 පෙරහුරු විභාගය', p1: 60, p2: 70 },
+                    { name: '6 පෙරහුරු විභාගය', p1: 60, p2: 70 },
+                    { name: '7 පෙරහුරු විභාගය', p1: 60, p2: 50 },
+                    { name: '8 පෙරහුරු විභාගය', p1: 60, p2: 50 }
+                ]
+            }
+        ];
 
-        const resultArea = document.getElementById('resultArea');
-        resultArea.innerHTML = `
-            <h3>${name} සඳහා ප්‍රතිඵල:</h3>
-            <p>පළමු පත්‍රය: <strong>${p1} / 100</strong></p>
-            <p>දෙවන පත්‍රය: <strong>${p2} / 100</strong></p>
-            <hr>
-            <p style="font-size: 18px; color: #1e3a8a;">මුළු ලකුණු සංඛ්‍යාව: <strong>${total} / 200</strong></p>
-        `;
-    }
-</script>
+        // App State
+        let appSettings = { ...defaultSettings };
+        let students = [];
+        let activeStudentId = null;
 
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            applySettingsUI();
+            renderStudentSelect();
+            renderActiveStudent();
+            updatePrintDate();
+        });
+
+        function updatePrintDate() {
+            const now = new Date();
+            const formatted = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+            document.getElementById('print-date').textContent = `වාර්තාව නිකුත් කළ දිනය: ${formatted}`;
+        }
+
+        // Load from localStorage
+        function loadData() {
+            try {
+                const savedSettings = localStorage.getItem(SETTINGS_KEY);
+                if (savedSettings) {
+                    appSettings = { ...defaultSettings, ...JSON.parse(savedSettings) };
+                }
+                const savedStudents = localStorage.getItem(STORAGE_KEY);
+                if (savedStudents) {
+                    students = JSON.parse(savedStudents);
+                } else {
+                    students = JSON.parse(JSON.stringify(defaultStudents));
+                    saveData();
+                }
+                if (students.length > 0) {
+                    activeStudentId = students[0].id;
+                }
+            } catch (e) {
+                console.error('Error loading localStorage:', e);
+                students = JSON.parse(JSON.stringify(defaultStudents));
+                activeStudentId = students[0].id;
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(students));
+            } catch (e) {
+                showToast('දත්ත සුරැකීමේදී දෝෂයක් ඇතිවිය.', 'error');
+            }
+        }
+
+        function applySettingsUI() {
+            document.getElementById('display-school-name').textContent = appSettings.schoolName;
+            document.getElementById('display-school-motto').textContent = appSettings.schoolMotto;
+            document.getElementById('display-report-title').textContent = appSettings.reportTitle;
+        }
+
+        // Toast Notification (Replaces alert())
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success' 
+                ? 'bg-emerald-600 text-white border-emerald-700' 
+                : 'bg-rose-600 text-white border-rose-700';
+            toast.className = `${colors} border px-4 py-2.5 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2 transition-all duration-300`;
+            toast.innerHTML = `<span>${type === 'success' ? '✅' : '⚠️'}</span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+
+        function getActiveStudent() {
+            return students.find(s => s.id === activeStudentId) || null;
+        }
+
+        // Render Student Dropdown
+        function renderStudentSelect() {
+            const select = document.getElementById('student-select');
+            select.innerHTML = '';
+            students.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = s.indexNo ? `${s.name} (${s.indexNo})` : s.name;
+                if (s.id === activeStudentId) opt.selected = true;
+                select.appendChild(opt);
+            });
+        }
+
+        function handleStudentChange() {
+            activeStudentId = document.getElementById('student-select').value;
+            resetExamForm();
+            renderActiveStudent();
+        }
+
+        // Render Active Student Report, Chart, Observations & Table
+        function renderActiveStudent() {
+            const student = getActiveStudent();
+            if (!student) return;
+
+            document.getElementById('display-student-name').textContent = student.name;
+            document.getElementById('display-student-index').textContent = student.indexNo ? `(${student.indexNo})` : '';
+            document.getElementById('teacher-comment').value = student.teacherComment || '';
+
+            // Auto-suggest next exam name in form
+            if (document.getElementById('edit-exam-index').value === '-1') {
+                document.getElementById('exam-name').value = `${student.exams.length + 1} පෙරහුරු විභාගය`;
+            }
+
+            renderQuickStats(student);
+            renderGroupedBarChart(student);
+            renderAutoInsights(student);
+            renderExamsTable(student);
+        }
+
+        function renderQuickStats(student) {
+            const container = document.getElementById('quick-stats-pills');
+            if (student.exams.length === 0) {
+                container.innerHTML = '<span class="text-xs text-slate-400">තවම ලකුණු ඇතුළත් කර නැත</span>';
+                return;
+            }
+            const totals = student.exams.map(e => e.p1 + e.p2);
+            const maxTotal = Math.max(...totals);
+            const avgTotal = Math.round(totals.reduce((a, b) => a + b, 0) / totals.length);
+            const latestTotal = totals[totals.length - 1];
+
+            container.innerHTML = `
+                <div class="bg-amber-50 border border-amber-200 px-3.5 py-2 rounded-xl text-center">
+                    <div class="text-[11px] font-bold text-amber-700">උපරිම ලකුණු</div>
+                    <div class="text-lg font-extrabold text-amber-600">${maxTotal}<span class="text-xs font-medium">/200</span></div>
+                </div>
+                <div class="bg-sky-50 border border-sky-200 px-3.5 py-2 rounded-xl text-center">
+                    <div class="text-[11px] font-bold text-sky-700">සාමාන්‍යය</div>
+                    <div class="text-lg font-extrabold text-sky-700">${avgTotal}<span class="text-xs font-medium">/200</span></div>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-xl text-center">
+                    <div class="text-[11px] font-bold text-emerald-700">අවසන් ලකුණු</div>
+                    <div class="text-lg font-extrabold text-emerald-700">${latestTotal}<span class="text-xs font-medium">/200</span></div>
+                </div>
+            `;
+        }
+
+        // Render Grouped Bar Chart with SVG (Exact Reference Style + Trend Arrows!)
+        function renderGroupedBarChart(student) {
+            const svg = document.getElementById('marks-chart');
+            const exams = student.exams;
+
+            if (exams.length === 0) {
+                svg.setAttribute('viewBox', '0 0 920 380');
+                svg.innerHTML = `
+                    <text x="460" y="190" text-anchor="middle" fill="#64748b" font-size="18" font-weight="600">
+                        ප්‍රස්ථාරය පෙන්වීමට පෙරහුරු විභාග ලකුණු ඇතුළත් කරන්න.
+                    </text>
+                `;
+                return;
+            }
+
+            // Dynamic width so many exams remain legible
+            const count = exams.length;
+            const marginLeft = 72;
+            const marginRight = 24;
+            const marginTop = 58;
+            const marginBottom = 68;
+            const groupWidth = Math.max(88, Math.min(115, (820 / Math.max(count, 1))));
+            const chartWidth = Math.max(820, count * groupWidth);
+            const totalSvgWidth = marginLeft + chartWidth + marginRight;
+            const chartHeight = 290;
+            const totalSvgHeight = marginTop + chartHeight + marginBottom;
+
+            svg.setAttribute('viewBox', `0 0 ${totalSvgWidth} ${totalSvgHeight}`);
+
+            const maxVal = 200;
+            const yScale = (val) => marginTop + chartHeight - (val / maxVal) * chartHeight;
+
+            let html = `
+                <defs>
+                    <!-- P1 Blue Gradient -->
+                    <linearGradient id="gradP1" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#22d3ee"/>
+                        <stop offset="100%" stop-color="#0284c7"/>
+                    </linearGradient>
+                    <!-- P2 Green Gradient -->
+                    <linearGradient id="gradP2" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#a3e635"/>
+                        <stop offset="100%" stop-color="#16a34a"/>
+                    </linearGradient>
+                    <!-- Total Yellow/Gold Gradient -->
+                    <linearGradient id="gradTotal" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#fef08a"/>
+                        <stop offset="45%" stop-color="#facc15"/>
+                        <stop offset="100%" stop-color="#f59e0b"/>
+                    </linearGradient>
+                    <!-- Green Up Arrow Marker -->
+                    <marker id="arrowUp" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto">
+                        <path d="M0,1 L9,5 L0,9 L2,5 Z" fill="#10b981"/>
+                    </marker>
+                    <!-- Orange Down Arrow Marker -->
+                    <marker id="arrowDown" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto">
+                        <path d="M0,1 L9,5 L0,9 L2,5 Z" fill="#f97316"/>
+                    </marker>
+                    <!-- Flat Arrow Marker -->
+                    <marker id="arrowFlat" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto">
+                        <path d="M0,1 L9,5 L0,9 L2,5 Z" fill="#0ea5e9"/>
+                    </marker>
+                    <!-- Subtle bar shadow -->
+                    <filter id="barShadow" x="-10%" y="-10%" width="120%" height="120%">
+                        <feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-color="#000" flood-opacity="0.12"/>
+                    </filter>
+                </defs>
+            `;
+
+            // Y-Axis Grid Lines & Labels (0 to 200 step 20)
+            for (let v = 0; v <= 200; v += 20) {
+                const y = yScale(v);
+                html += `
+                    <line x1="${marginLeft}" y1="${y}" x2="${marginLeft + chartWidth}" y2="${y}" 
+                          stroke="${v === 0 ? '#1e293b' : '#cbd5e1'}" stroke-width="${v === 0 ? 2.5 : 1}" 
+                          ${v > 0 ? 'stroke-dasharray="4,4"' : ''} />
+                    <text x="${marginLeft - 10}" y="${y + 5}" text-anchor="end" fill="#1e293b" font-size="13" font-weight="700">${v}</text>
+                `;
+            }
+
+            // Y-Axis Line & Arrow Head
+            html += `
+                <line x1="${marginLeft}" y1="${marginTop + chartHeight}" x2="${marginLeft}" y2="${marginTop - 16}" stroke="#1e293b" stroke-width="2.5"/>
+                <polygon points="${marginLeft - 5},${marginTop - 14} ${marginLeft + 5},${marginTop - 14} ${marginLeft},${marginTop - 25}" fill="#1e293b"/>
+                <text x="${marginLeft - 4}" y="${marginTop - 30}" text-anchor="middle" fill="#1e293b" font-size="14" font-weight="800">Y</text>
+                <text x="18" y="${marginTop + chartHeight / 2}" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="700" transform="rotate(-90 18 ${marginTop + chartHeight / 2})">ලකුණු පරාසය (0-200 දක්වා)</text>
+            `;
+
+            // Store total bar top coordinates for trend arrows
+            const totalPoints = [];
+
+            // Draw Bars for each Exam
+            exams.forEach((exam, i) => {
+                const groupCenter = marginLeft + i * groupWidth + groupWidth / 2;
+                const barW = Math.min(26, Math.max(18, (groupWidth - 22) / 3));
+                const gap = 3;
+                const totalGroupW = barW * 3 + gap * 2;
+                const startX = groupCenter - totalGroupW / 2;
+
+                const p1 = Number(exam.p1) || 0;
+                const p2 = Number(exam.p2) || 0;
+                const total = p1 + p2;
+
+                const yP1 = yScale(p1);
+                const hP1 = Math.max(0, yScale(0) - yP1);
+
+                const yP2 = yScale(p2);
+                const hP2 = Math.max(0, yScale(0) - yP2);
+
+                const yTot = yScale(total);
+                const hTot = Math.max(0, yScale(0) - yTot);
+
+                const xP1 = startX;
+                const xP2 = startX + barW + gap;
+                const xTot = startX + (barW + gap) * 2;
+
+                totalPoints.push({ x: xTot + barW / 2, y: yTot, total });
+
+                // Bar 1: P1 (Blue)
+                html += `
+                    <rect x="${xP1}" y="${yP1}" width="${barW}" height="${hP1}" rx="3" fill="url(#gradP1)" stroke="#0369a1" stroke-width="1" filter="url(#barShadow)"/>
+                    <text x="${xP1 + barW / 2}" y="${yP1 - 6}" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">${p1}</text>
+                    ${hP1 > 22 ? `<text x="${xP1 + barW / 2}" y="${yScale(0) - 6}" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">P1</text>` : ''}
+                `;
+
+                // Bar 2: P2 (Green)
+                html += `
+                    <rect x="${xP2}" y="${yP2}" width="${barW}" height="${hP2}" rx="3" fill="url(#gradP2)" stroke="#15803d" stroke-width="1" filter="url(#barShadow)"/>
+                    <text x="${xP2 + barW / 2}" y="${yP2 - 6}" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">${p2}</text>
+                    ${hP2 > 22 ? `<text x="${xP2 + barW / 2}" y="${yScale(0) - 6}" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="700">P2</text>` : ''}
+                `;
+
+                // Bar 3: Total (Yellow/Amber)
+                html += `
+                    <rect x="${xTot}" y="${yTot}" width="${barW}" height="${hTot}" rx="3" fill="url(#gradTotal)" stroke="#b45309" stroke-width="1.2" filter="url(#barShadow)"/>
+                    <text x="${xTot + barW / 2}" y="${yTot - 7}" text-anchor="middle" fill="#c2410c" font-size="14" font-weight="800">${total}</text>
+                `;
+
+                // Sub-labels under bars (I, II, මුළු)
+                const subLabelY = yScale(0) + 16;
+                html += `
+                    <text x="${xP1 + barW / 2}" y="${subLabelY}" text-anchor="middle" fill="#0369a1" font-size="11" font-weight="700">I</text>
+                    <text x="${xP2 + barW / 2}" y="${subLabelY}" text-anchor="middle" fill="#15803d" font-size="11" font-weight="700">II</text>
+                    <text x="${xTot + barW / 2}" y="${subLabelY}" text-anchor="middle" fill="#b45309" font-size="10" font-weight="800">මුළු</text>
+                `;
+
+                // Exam Name label (Split cleanly into two lines if needed)
+                const labelParts = exam.name.split(' ');
+                const line1 = labelParts.slice(0, 2).join(' ');
+                const line2 = labelParts.slice(2).join(' ');
+                html += `
+                    <text x="${groupCenter}" y="${subLabelY + 18}" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="700">${line1}</text>
+                    ${line2 ? `<text x="${groupCenter}" y="${subLabelY + 32}" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="600">${line2}</text>` : ''}
+                `;
+            });
+
+            // Draw Smooth Trend Arrows between Total Bars (Up=Green, Down=Orange, Equal=Blue)
+            for (let i = 0; i < totalPoints.length - 1; i++) {
+                const curr = totalPoints[i];
+                const next = totalPoints[i + 1];
+
+                const x1 = curr.x + 8;
+                const y1 = Math.max(marginTop + 6, curr.y - 24);
+                const x2 = next.x - 10;
+                const y2 = Math.max(marginTop + 6, next.y - 24);
+
+                const midX = (x1 + x2) / 2;
+                const midY = Math.min(y1, y2) - 22;
+
+                if (next.total > curr.total) {
+                    html += `<path d="M ${x1} ${y1} Q ${midX} ${midY} ${x2} ${y2}" fill="none" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" marker-end="url(#arrowUp)" opacity="0.9"/>`;
+                } else if (next.total < curr.total) {
+                    html += `<path d="M ${x1} ${y1} Q ${midX} ${midY} ${x2} ${y2}" fill="none" stroke="#f97316" stroke-width="3.5" stroke-linecap="round" marker-end="url(#arrowDown)" opacity="0.9"/>`;
+                } else {
+                    html += `<path d="M ${x1} ${y1} Q ${midX} ${y1 - 12} ${x2} ${y2}" fill="none" stroke="#0ea5e9" stroke-width="3" stroke-dasharray="5,3" stroke-linecap="round" marker-end="url(#arrowFlat)" opacity="0.85"/>`;
+                }
+            }
+
+            svg.innerHTML = html;
+        }
+
+        // Dynamically Generate Key Observations & Areas for Improvement
+        function renderAutoInsights(student) {
+            const obsList = document.getElementById('key-observations-list');
+            const impList = document.getElementById('improvement-areas-list');
+            const exams = student.exams;
+
+            if (exams.length === 0) {
+                obsList.innerHTML = '<li>● තවම විභාග ලකුණු ඇතුළත් කර නොමැත.</li>';
+                impList.innerHTML = '<li>● ලකුණු ඇතුළත් කළ පසු ස්වයංක්‍රීය නිරීක්ෂණ මෙහි දිස්වේ.</li>';
+                return;
+            }
+
+            const totals = exams.map(e => e.p1 + e.p2);
+            const p1Scores = exams.map(e => e.p1);
+            const p2Scores = exams.map(e => e.p2);
+
+            const maxTotal = Math.max(...totals);
+            const maxIdx = totals.indexOf(maxTotal);
+            const minTotal = Math.min(...totals);
+
+            const avgP1 = p1Scores.reduce((a, b) => a + b, 0) / p1Scores.length;
+            const avgP2 = p2Scores.reduce((a, b) => a + b, 0) / p2Scores.length;
+
+            // Key Observations
+            const observations = [];
+            if (exams.length >= 2) {
+                const diff = totals[totals.length - 1] - totals[0];
+                if (diff > 10) {
+                    observations.push(`සමස්තයක් ලෙස ලකුණු වල කැපී පෙනෙන වැඩිවීමක් (+${diff}) දැකිය හැක.`);
+                } else if (diff >= 0) {
+                    observations.push(`මුල් විභාගයට සාපේක්ෂව ලකුණු මට්ටම ස්ථාවරව පවතී.`);
+                } else {
+                    observations.push(`මුල් විභාගයට සාපේක්ෂව ලකුණු වල යම් අඩුවීමක් (${diff}) පෙනේ.`);
+                }
+            }
+
+            observations.push(`${exams[maxIdx].name} හිදී උපරිම ලකුණු (${maxTotal}) ලබාගෙන ඇත.`);
+
+            if (avgP2 > avgP1 + 3) {
+                observations.push(`II පත්‍රයේ සාමාන්‍ය ලකුණු (${Math.round(avgP2)}) I පත්‍රයට (${Math.round(avgP1)}) වඩා ඉහළින් පවතී.`);
+            } else if (avgP1 > avgP2 + 3) {
+                observations.push(`I පත්‍රයේ සාමාන්‍ය ලකුණු (${Math.round(avgP1)}) II පත්‍රයට (${Math.round(avgP2)}) වඩා ඉහළින් පවතී.`);
+            } else {
+                observations.push(`I සහ II පත්‍ර දෙකෙහිම සමබර ලකුණු මට්ටමක් පවත්වාගෙන යයි.`);
+            }
+
+            obsList.innerHTML = observations.map(o => `<li class="flex items-start gap-1.5"><span class="text-emerald-600 font-bold">●</span><span>${o}</span></li>`).join('');
+
+            // Areas for Improvement
+            const improvements = [];
+            if (avgP1 < avgP2) {
+                improvements.push(`I පත්‍රයේ ලකුණු (${Math.round(avgP1)}%) තවදුරටත් වැඩිදියුණු කරගැනීමට අවධානය යොමු කරන්න.`);
+            } else if (avgP2 < avgP1) {
+                improvements.push(`II පත්‍රයේ ලකුණු (${Math.round(avgP2)}%) තවදුරටත් වැඩිදියුණු කරගැනීමට අවධානය යොමු කරන්න.`);
+            }
+
+            // Check recent drop
+            if (exams.length >= 2) {
+                const last = exams[exams.length - 1];
+                const prev = exams[exams.length - 2];
+                const lastTot = last.p1 + last.p2;
+                const prevTot = prev.p1 + prev.p2;
+                if (lastTot < prevTot) {
+                    improvements.push(`අවසන් විභාගයේදී ලකුණු ${prevTot - lastTot} කින් අඩු වී ඇති බැවින් නැවත පුනරීක්ෂණ කළ යුතුය.`);
+                }
+                if (last.p2 < prev.p2) {
+                    improvements.push(`II පත්‍රයේ ලකුණු අඩුවීම (${prev.p2} ➝ ${last.p2}) පිළිබඳ විශේෂ අවධානයක් දෙන්න.`);
+                }
+            }
+
+            if (maxTotal < 160) {
+                improvements.push(`ශිෂ්‍යත්ව කඩඉම් ලකුණු ඉක්මවීමට දිනපතා පසුගිය ප්‍රශ්න පත්‍ර පුහුණු වන්න.`);
+            } else {
+                improvements.push(`මෙම ඉහළ ලකුණු මට්ටම අඛණ්ඩව පවත්වාගෙන යාමට දිරිමත් කරන්න.`);
+            }
+
+            impList.innerHTML = improvements.map(imp => `<li class="flex items-start gap-1.5"><span class="text-amber-600 font-bold">●</span><span>${imp}</span></li>`).join('');
+        }
+
+        // Render Exams Management Table
+        function renderExamsTable(student) {
+            const tbody = document.getElementById('exams-table-body');
+            document.getElementById('exam-count-badge').textContent = `විභාග ${student.exams.length}`;
+
+            if (student.exams.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-slate-400">තවම පෙරහුරු විභාග ලකුණු ඇතුළත් කර නොමැත.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = student.exams.map((exam, idx) => {
+                const total = exam.p1 + exam.p2;
+                let trendHtml = '<span class="text-slate-400 text-xs">—</span>';
+                if (idx > 0) {
+                    const prevTotal = student.exams[idx - 1].p1 + student.exams[idx - 1].p2;
+                    const diff = total - prevTotal;
+                    if (diff > 0) {
+                        trendHtml = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">↗️ +${diff}</span>`;
+                    } else if (diff < 0) {
+                        trendHtml = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-700">↘️ ${diff}</span>`;
+                    } else {
+                        trendHtml = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-700">→ 0</span>`;
+                    }
+                }
+
+                return `
+                    <tr class="hover:bg-sky-50/40 transition">
+                        <td class="py-2.5 px-3 text-slate-500 font-semibold">${idx + 1}</td>
+                        <td class="py-2.5 px-3 font-bold text-slate-800">${exam.name}</td>
+                        <td class="py-2.5 px-3 text-center font-bold text-sky-700">${exam.p1}</td>
+                        <td class="py-2.5 px-3 text-center font-bold text-emerald-700">${exam.p2}</td>
+                        <td class="py-2.5 px-3 text-center font-extrabold text-amber-600">${total}</td>
+                        <td class="py-2.5 px-3 text-center">${trendHtml}</td>
+                        <td class="py-2.5 px-3 text-right space-x-1">
+                            <button onclick="editExam(${idx})" class="px-2.5 py-1 text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 rounded-lg border border-sky-200 transition">සංස්කරණය</button>
+                            <button onclick="deleteExam(${idx})" class="px-2.5 py-1 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg border border-rose-200 transition">මකන්න</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Live Total Calculation in Form
+        function updateLiveTotal() {
+            const p1 = Math.min(100, Math.max(0, Number(document.getElementById('mark-p1').value) || 0));
+            const p2 = Math.min(100, Math.max(0, Number(document.getElementById('mark-p2').value) || 0));
+            document.getElementById('live-total-display').textContent = p1 + p2;
+        }
+
+        // Add or Update Exam
+        function handleExamSubmit(e) {
+            e.preventDefault();
+            const student = getActiveStudent();
+            if (!student) return;
+
+            const name = document.getElementById('exam-name').value.trim();
+            const p1 = Number(document.getElementById('mark-p1').value);
+            const p2 = Number(document.getElementById('mark-p2').value);
+            const editIdx = Number(document.getElementById('edit-exam-index').value);
+
+            if (p1 < 0 || p1 > 100 || p2 < 0 || p2 > 100) {
+                showToast('ලකුණු 0 සහ 100 අතර අගයක් විය යුතුය.', 'error');
+                return;
+            }
+
+            if (editIdx >= 0) {
+                student.exams[editIdx] = { name, p1, p2 };
+                showToast('විභාග ලකුණු යාවත්කාලීන කරන ලදී!');
+            } else {
+                student.exams.push({ name, p1, p2 });
+                showToast('නව විභාග ලකුණු සාර්ථකව ඇතුළත් කරන ලදී!');
+            }
+
+            saveData();
+            resetExamForm();
+            renderActiveStudent();
+        }
+
+        function editExam(idx) {
+            const student = getActiveStudent();
+            if (!student || !student.exams[idx]) return;
+
+            const exam = student.exams[idx];
+            document.getElementById('edit-exam-index').value = idx;
+            document.getElementById('exam-name').value = exam.name;
+            document.getElementById('mark-p1').value = exam.p1;
+            document.getElementById('mark-p2').value = exam.p2;
+            updateLiveTotal();
+
+            document.getElementById('form-title').textContent = 'විභාග ලකුණු සංස්කරණය කරන්න';
+            document.getElementById('submit-exam-btn').textContent = 'යාවත්කාලීන කරන්න';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+            document.getElementById('exam-name').focus();
+        }
+
+        function deleteExam(idx) {
+            const student = getActiveStudent();
+            if (!student) return;
+            student.exams.splice(idx, 1);
+            saveData();
+            resetExamForm();
+            renderActiveStudent();
+            showToast('විභාග ලකුණු මකා දමන ලදී.');
+        }
+
+        function resetExamForm() {
+            document.getElementById('edit-exam-index').value = '-1';
+            document.getElementById('mark-p1').value = '';
+            document.getElementById('mark-p2').value = '';
+            document.getElementById('live-total-display').textContent = '0';
+            document.getElementById('form-title').textContent = 'නව පෙරහුරු විභාග ලකුණු එක් කරන්න';
+            document.getElementById('submit-exam-btn').textContent = 'ලකුණු සුරකින්න';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+            const student = getActiveStudent();
+            if (student) {
+                document.getElementById('exam-name').value = `${student.exams.length + 1} පෙරහුරු විභාගය`;
+            }
+        }
+
+        function saveTeacherComment() {
+            const student = getActiveStudent();
+            if (!student) return;
+            student.teacherComment = document.getElementById('teacher-comment').value;
+            saveData();
+        }
+
+        // Student Modal Handlers
+        function openAddStudentModal() {
+            document.getElementById('add-student-modal').classList.remove('hidden');
+            document.getElementById('add-student-modal').classList.add('flex');
+            document.getElementById('new-student-name').focus();
+        }
+        function closeAddStudentModal() {
+            document.getElementById('add-student-modal').classList.add('hidden');
+            document.getElementById('add-student-modal').classList.remove('flex');
+            document.getElementById('new-student-name').value = '';
+            document.getElementById('new-student-index').value = '';
+        }
+        function handleAddStudent(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-student-name').value.trim();
+            const indexNo = document.getElementById('new-student-index').value.trim();
+            if (!name) return;
+
+            const newId = 'stu_' + Date.now();
+            students.push({
+                id: newId,
+                name,
+                indexNo,
+                teacherComment: '',
+                exams: []
+            });
+            activeStudentId = newId;
+            saveData();
+            closeAddStudentModal();
+            renderStudentSelect();
+            resetExamForm();
+            renderActiveStudent();
+            showToast(`${name} සාර්ථකව ඇතුළත් කරන ලදී!`);
+        }
+
+        function deleteCurrentStudent() {
+            if (students.length <= 1) {
+                showToast('අවම වශයෙන් එක් ශිෂ්‍යයෙකු සිටිය යුතුය.', 'error');
+                return;
+            }
+            const idx = students.findIndex(s => s.id === activeStudentId);
+            if (idx > -1) {
+                const removedName = students[idx].name;
+                students.splice(idx, 1);
+                activeStudentId = students[0].id;
+                saveData();
+                renderStudentSelect();
+                resetExamForm();
+                renderActiveStudent();
+                showToast(`${removedName} මකා දමන ලදී.`);
+            }
+        }
+
+        // Settings Modal Handlers
+        function openSettingsModal() {
+            document.getElementById('setting-school-name').value = appSettings.schoolName;
+            document.getElementById('setting-school-motto').value = appSettings.schoolMotto;
+            document.getElementById('setting-report-title').value = appSettings.reportTitle;
+            document.getElementById('settings-modal').classList.remove('hidden');
+            document.getElementById('settings-modal').classList.add('flex');
+        }
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.add('hidden');
+            document.getElementById('settings-modal').classList.remove('flex');
+        }
+        function handleSaveSettings(e) {
+            e.preventDefault();
+            appSettings.schoolName = document.getElementById('setting-school-name').value.trim();
+            appSettings.schoolMotto = document.getElementById('setting-school-motto').value.trim();
+            appSettings.reportTitle = document.getElementById('setting-report-title').value.trim();
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(appSettings));
+            applySettingsUI();
+            closeSettingsModal();
+            showToast('පාසල් විස්තර යාවත්කාලීන කරන ලදී!');
+        }
+    </script>
 </body>
-</html>
-
-     
-   
-
-   
+</html>   
